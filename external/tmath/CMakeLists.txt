@@ -4,9 +4,9 @@
 # For license and copyright information please follow this link:
 # https://github.com/desktop-app/legal/blob/master/LEGAL
 
-# tmath lays formulas out in tdesktop_rust. Its replay paints them through
-# MicroTeX's Qt graphics, so the source ships with the headers and is
-# compiled here against the bundled MicroTeX.
+# tmath lays formulas out in tdesktop_rust. Its replay paints them with Qt
+# and its qrc bundles the TeX fonts, so both ship with the headers and are
+# built here.
 add_library(external_tmath STATIC)
 add_library(desktop-app::external_tmath ALIAS external_tmath)
 
@@ -30,6 +30,11 @@ PRIVATE
     ${tmath_include}/tmath_replay.cpp
 )
 
+# Consumers call Q_INIT_RESOURCE(tmath_fonts), as the linker may drop the
+# resource unit of a static library, or register external_tmath.rcc on macOS.
+target_sources(external_tmath PRIVATE ${tmath_include}/tmath_fonts.qrc)
+target_prepare_qrc(external_tmath)
+
 # Not SYSTEM, as for wallet_engine: clang's -MMD must track header changes.
 target_include_directories(external_tmath
 PUBLIC
@@ -38,6 +43,6 @@ PUBLIC
 
 target_link_libraries(external_tmath
 PUBLIC
-    desktop-app::external_microtex
+    desktop-app::external_qt
     $<TARGET_NAME_IF_EXISTS:desktop-app::external_tdesktop_rust>
 )
