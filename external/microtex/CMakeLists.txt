@@ -7,9 +7,9 @@
 add_library(external_microtex INTERFACE IMPORTED GLOBAL)
 add_library(desktop-app::external_microtex ALIAS external_microtex)
 
-# MicroTeX is currently only used through the desktop-app fork (which
-# carries the Qt setPixelSize fix, the \mathop limits-mode fix, and the
-# tinyxml2 strip). No system-package fallback -- this fork is required.
+# Only MicroTeX's Qt graphics and its TeX fonts are built, from the
+# desktop-app fork (which carries the Qt setPixelSize fix). tmath lays the
+# formulas out and paints them through this code, see external/tmath.
 add_library(external_microtex_bundled STATIC)
 init_target(external_microtex_bundled "(external)")
 
@@ -18,82 +18,6 @@ set(microtex_src ${microtex_loc}/src)
 
 target_sources(external_microtex_bundled
 PRIVATE
-    ${microtex_src}/atom/atom_basic.cpp
-    ${microtex_src}/atom/atom_char.cpp
-    ${microtex_src}/atom/atom_impl.cpp
-    ${microtex_src}/atom/atom_matrix.cpp
-    ${microtex_src}/atom/atom_row.cpp
-    ${microtex_src}/atom/atom_space.cpp
-    ${microtex_src}/atom/colors_def.cpp
-    ${microtex_src}/atom/unit_conversion.cpp
-    ${microtex_src}/box/box.cpp
-    ${microtex_src}/box/box_factory.cpp
-    ${microtex_src}/box/box_group.cpp
-    ${microtex_src}/box/box_single.cpp
-    ${microtex_src}/core/core.cpp
-    ${microtex_src}/core/formula.cpp
-    ${microtex_src}/core/formula_def.cpp
-    ${microtex_src}/core/glue.cpp
-    ${microtex_src}/core/localized_num.cpp
-    ${microtex_src}/core/macro.cpp
-    ${microtex_src}/core/macro_def.cpp
-    ${microtex_src}/core/macro_impl.cpp
-    ${microtex_src}/core/parser.cpp
-    ${microtex_src}/fonts/alphabet.cpp
-    ${microtex_src}/fonts/font_basic.cpp
-    ${microtex_src}/fonts/font_info.cpp
-    ${microtex_src}/fonts/fonts.cpp
-    ${microtex_src}/utils/string_utils.cpp
-    ${microtex_src}/utils/utf.cpp
-    ${microtex_src}/utils/utils.cpp
-    ${microtex_src}/res/builtin/formula_mappings.res.cpp
-    ${microtex_src}/res/builtin/symbol_mapping.res.cpp
-    ${microtex_src}/res/builtin/tex_param.res.cpp
-    ${microtex_src}/res/builtin/tex_symbols.res.cpp
-    ${microtex_src}/res/font/bi10.def.cpp
-    ${microtex_src}/res/font/bx10.def.cpp
-    ${microtex_src}/res/font/cmbsy10.def.cpp
-    ${microtex_src}/res/font/cmbx10.def.cpp
-    ${microtex_src}/res/font/cmbxti10.def.cpp
-    ${microtex_src}/res/font/cmex10.def.cpp
-    ${microtex_src}/res/font/cmmi10.def.cpp
-    ${microtex_src}/res/font/cmmi10_unchanged.def.cpp
-    ${microtex_src}/res/font/cmmib10.def.cpp
-    ${microtex_src}/res/font/cmmib10_unchanged.def.cpp
-    ${microtex_src}/res/font/cmr10.def.cpp
-    ${microtex_src}/res/font/cmss10.def.cpp
-    ${microtex_src}/res/font/cmssbx10.def.cpp
-    ${microtex_src}/res/font/cmssi10.def.cpp
-    ${microtex_src}/res/font/cmsy10.def.cpp
-    ${microtex_src}/res/font/cmti10.def.cpp
-    ${microtex_src}/res/font/cmti10_unchanged.def.cpp
-    ${microtex_src}/res/font/cmtt10.def.cpp
-    ${microtex_src}/res/font/dsrom10.def.cpp
-    ${microtex_src}/res/font/eufb10.def.cpp
-    ${microtex_src}/res/font/eufm10.def.cpp
-    ${microtex_src}/res/font/i10.def.cpp
-    ${microtex_src}/res/font/moustache.def.cpp
-    ${microtex_src}/res/font/msam10.def.cpp
-    ${microtex_src}/res/font/msbm10.def.cpp
-    ${microtex_src}/res/font/r10.def.cpp
-    ${microtex_src}/res/font/r10_unchanged.def.cpp
-    ${microtex_src}/res/font/rsfs10.def.cpp
-    ${microtex_src}/res/font/sb10.def.cpp
-    ${microtex_src}/res/font/sbi10.def.cpp
-    ${microtex_src}/res/font/si10.def.cpp
-    ${microtex_src}/res/font/special.def.cpp
-    ${microtex_src}/res/font/ss10.def.cpp
-    ${microtex_src}/res/font/stmary10.def.cpp
-    ${microtex_src}/res/font/tt10.def.cpp
-    ${microtex_src}/res/reg/builtin_font_reg.cpp
-    ${microtex_src}/res/reg/builtin_syms_reg.cpp
-    ${microtex_src}/res/sym/amsfonts.def.cpp
-    ${microtex_src}/res/sym/amssymb.def.cpp
-    ${microtex_src}/res/sym/base.def.cpp
-    ${microtex_src}/res/sym/stmaryrd.def.cpp
-    ${microtex_src}/res/sym/symspecial.def.cpp
-    ${microtex_src}/latex.cpp
-    ${microtex_src}/render.cpp
     ${microtex_src}/platform/qt/graphic_qt.cpp
 )
 
@@ -126,29 +50,17 @@ PUBLIC
     BUILD_QT
 )
 
-# _USE_MATH_DEFINES exposes M_PI etc. on MSVC; needed by jkqtcommon-style
-# constants pulled in by jkqtpcsstools.cpp -- here we keep it private since
-# only the .cpps reference these constants.
-target_compile_definitions(external_microtex_bundled
-PRIVATE
-    _USE_MATH_DEFINES
-)
-
 target_link_libraries(external_microtex_bundled
 PUBLIC
     desktop-app::external_qt
 )
 
-# Bundle the TeX fonts that DEF_FONT(...) entries reference at runtime
-# into Qt resources under prefix /res. Combined with the default
-# RES_BASE = "res" and the Font_qt(file, size) ":/" prepend in
-# src/platform/qt/graphic_qt.cpp, font lookups resolve to ":/res/..."
-# without any disk dependency. Consumers must call:
-#     Q_INIT_RESOURCE(bundled);
-#     tex::LaTeX::initBundled();
-# at startup. Q_INIT_RESOURCE is required because the resource-init
-# translation unit lives inside a static library; without an explicit
-# reference the linker may drop it.
+# Bundle the TeX fonts into Qt resources under prefix /res. With the
+# Font_qt(file, size) ":/" prepend in src/platform/qt/graphic_qt.cpp, font
+# files resolve to ":/res/..." without any disk dependency. Consumers must
+# call Q_INIT_RESOURCE(bundled) at startup: the resource-init translation
+# unit lives inside a static library, and without an explicit reference the
+# linker may drop it.
 target_sources(external_microtex_bundled PRIVATE ${microtex_loc}/res/bundled.qrc)
 target_prepare_qrc(external_microtex_bundled)
 
