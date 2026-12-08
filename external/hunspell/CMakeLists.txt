@@ -43,6 +43,8 @@ PRIVATE
     hunspell/hunspell.cxx
     hunspell/hunspell.h
     hunspell/hunspell.hxx
+    hunspell/hunspelltrace.cxx
+    hunspell/hunspelltrace.hxx
     hunspell/hunvisapi.h
     hunspell/hunzip.cxx
     hunspell/hunzip.hxx
