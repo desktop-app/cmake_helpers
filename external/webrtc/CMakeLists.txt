@@ -97,11 +97,13 @@ INTERFACE
 if (WIN32)
     target_link_libraries(external_webrtc
     INTERFACE
+        ${libs_loc}/dav1d/builddir-$<IF:$<CONFIG:Debug>,debug,release>/src/libdav1d.a
         Secur32.lib # Required for rtc_base/http_common.cc
     )
 elseif (APPLE)
     target_link_libraries(external_webrtc
     INTERFACE
+        ${libs_loc}/local/lib/libdav1d.a
         -ObjC
     )
 endif()
