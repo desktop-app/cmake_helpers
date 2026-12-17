@@ -12,27 +12,27 @@ add_library(desktop-app::external_tmath ALIAS external_tmath)
 
 init_target(external_tmath "(external)")
 
-if (DESKTOP_APP_USE_PACKAGED OR LINUX)
+if (TARGET tdesktop_rust_build)
+    set(tmath_replay ${third_party_loc}/tmath/replay)
+    set(tmath_include ${third_party_loc}/tmath/include ${tmath_replay})
+else()
     if (NOT TARGET desktop-app::external_tdesktop_rust)
         find_library(DESKTOP_APP_TMATH_LIBRARY tmath_c REQUIRED)
         target_link_libraries(external_tmath PUBLIC "${DESKTOP_APP_TMATH_LIBRARY}")
     endif()
     find_path(DESKTOP_APP_TMATH_INCLUDE_DIR tmath.h PATH_SUFFIXES tmath REQUIRED)
+    set(tmath_replay "${DESKTOP_APP_TMATH_INCLUDE_DIR}")
     set(tmath_include "${DESKTOP_APP_TMATH_INCLUDE_DIR}")
-elseif (WIN32)
-    set(tmath_include ${libs_loc}/tdesktop_rust/out/include/tmath)
-elseif (APPLE)
-    set(tmath_include ${libs_loc}/local/include/tmath)
 endif()
 
 target_sources(external_tmath
 PRIVATE
-    ${tmath_include}/tmath_replay.cpp
+    ${tmath_replay}/tmath_replay.cpp
 )
 
 # Consumers call Q_INIT_RESOURCE(tmath_fonts), as the linker may drop the
 # resource unit of a static library, or register external_tmath.rcc on macOS.
-target_sources(external_tmath PRIVATE ${tmath_include}/tmath_fonts.qrc)
+target_sources(external_tmath PRIVATE ${tmath_replay}/tmath_fonts.qrc)
 target_prepare_qrc(external_tmath)
 
 # Not SYSTEM, as for wallet_engine: clang's -MMD must track header changes.
