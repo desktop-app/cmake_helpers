@@ -16,13 +16,15 @@
 if (DESKTOP_APP_USE_PACKAGED OR LINUX)
     find_library(DESKTOP_APP_TDESKTOP_RUST_LIBRARY tdesktop_rust)
     if (NOT DESKTOP_APP_TDESKTOP_RUST_LIBRARY)
+        find_library(DESKTOP_APP_LOOM_ENGINE_LIBRARY loom_engine)
         find_library(DESKTOP_APP_TINYASR_LIBRARY tinyasr)
         find_library(DESKTOP_APP_TINYLID_LIBRARY tinylid)
         find_library(DESKTOP_APP_TLOTTIE_LIBRARY tlottie)
         find_library(DESKTOP_APP_TMARKDOWN_LIBRARY tmarkdown_c)
         find_library(DESKTOP_APP_TMATH_LIBRARY tmath_c)
         find_library(DESKTOP_APP_WALLET_ENGINE_LIBRARY wallet_engine)
-        if (DESKTOP_APP_TINYASR_LIBRARY
+        if (DESKTOP_APP_LOOM_ENGINE_LIBRARY
+            AND DESKTOP_APP_TINYASR_LIBRARY
             AND DESKTOP_APP_TINYLID_LIBRARY
             AND DESKTOP_APP_TLOTTIE_LIBRARY
             AND DESKTOP_APP_TMARKDOWN_LIBRARY
