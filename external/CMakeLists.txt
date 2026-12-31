@@ -12,6 +12,7 @@ macro(add_checked_subdirectory name)
 endmacro()
 
 add_checked_subdirectory(angle)
+add_checked_subdirectory(aom)
 add_checked_subdirectory(auto_updates)
 if (add_cld3_library)
     add_checked_subdirectory(cld3)
